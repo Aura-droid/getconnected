@@ -270,6 +270,23 @@ object ChatRepository {
             .addOnFailureListener { }
     }
 
+    /** Display name of [otherId] (fallbacks mirror the inbox: "Mtumiaji" when unknown). */
+    fun fetchPeerName(
+        otherId: String,
+        onReady: (String) -> Unit
+    ) {
+        if (otherId.isBlank()) {
+            onReady("Mtumiaji")
+            return
+        }
+        db.collection("users").document(otherId).get()
+            .addOnSuccessListener { doc ->
+                val name = doc.getString("fullName") ?: doc.getString("name")
+                onReady(if (name.isNullOrBlank()) "Mtumiaji" else name)
+            }
+            .addOnFailureListener { onReady("Mtumiaji") }
+    }
+
     /** Blocks or unblocks [otherUserId] from the caller's perspective. */
     fun setBlocked(
         currentUserId: String,

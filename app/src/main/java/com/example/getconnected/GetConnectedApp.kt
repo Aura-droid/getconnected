@@ -70,6 +70,21 @@ fun GetConnectedApp(mainViewModel: MainViewModel = viewModel()) {
     var showPostJobDialog by remember { mutableStateOf(false) }
     var activeChatId by remember { mutableStateOf<Pair<String, String>?>(null) }
 
+    // Chat notification deep link: MainActivity stashed the launch intent; once
+    // the signed-in user is known, resolve the peer's name and open the chat
+    // exactly like tapping the inbox row.
+    LaunchedEffect(auth.currentUser?.uid) {
+        val act = context as? MainActivity ?: return@LaunchedEffect
+        val launch = act.pendingChatIntent ?: return@LaunchedEffect
+        val peerId = launch.getStringExtra("openChatPeerId") ?: return@LaunchedEffect
+        val uid = auth.currentUser?.uid ?: return@LaunchedEffect
+        act.pendingChatIntent = null
+        if (peerId == uid) return@LaunchedEffect
+        ChatRepository.fetchPeerName(peerId) { name ->
+            activeChatId = peerId to name
+        }
+    }
+
     var isEmployer by remember { mutableStateOf(false) }
     var isRoleLoading by remember { mutableStateOf(true) }
     var onboardingNeeded by remember { mutableStateOf(false) }

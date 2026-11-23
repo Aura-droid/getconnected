@@ -27,10 +27,18 @@ import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
+    /** Set when the activity is launched from a chat notification. */
+    var pendingChatIntent: Intent? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        // Notification tap: capture the chat target (also on cold start via
+        // savedInstanceState / getIntent) so GetConnectedApp can open it once
+        // auth is ready. Without this the intent dies with this Activity.
+        pendingChatIntent = intent
 
         // Cloudinary must be initialized once, before any screen uploads
         // (Profile avatar and Employer document uploads both rely on it).
