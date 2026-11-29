@@ -20,8 +20,8 @@ import java.net.URL
 object OneSignalPush {
 
     private const val TAG = "OneSignalPush"
-    private const val APP_ID = "5a9d86d4-c346-4c58-b919-39514b62a91f"
-    private const val API_KEY = "YOUR_ONESIGNAL_REST_API_KEY"
+    private const val APP_ID = "0c84486c-0078-4ff8-9ec2-b1db98f112c5"
+    private const val API_KEY = "os_v2_app_bsceq3aapbh7rhwcwhnzr4isyxypdbmq4rseifemk2x5dzxlh5mlrqhuwtzlhlmpxcn3j5nuyd76rvn5wrguxye5pvayq4ouloilqma"
     private const val TIMEOUT_MS = 6000
 
     /**

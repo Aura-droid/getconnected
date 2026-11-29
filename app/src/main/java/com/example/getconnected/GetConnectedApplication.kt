@@ -72,5 +72,5 @@ object OneSignalDeepLink {
 
 /** OneSignal app credentials (Dashboard > Settings > Keys & IDs). */
 object OneSignalConfig {
-    const val APP_ID = "5a9d86d4-c346-4c58-b919-39514b62a91f"
+    const val APP_ID = "0c84486c-0078-4ff8-9ec2-b1db98f112c5"
 }
