@@ -70,15 +70,13 @@ fun GetConnectedApp(mainViewModel: MainViewModel = viewModel()) {
     var showPostJobDialog by remember { mutableStateOf(false) }
     var activeChatId by remember { mutableStateOf<Pair<String, String>?>(null) }
 
-    // Chat notification deep link: MainActivity stashed the launch intent; once
-    // the signed-in user is known, resolve the peer's name and open the chat
-    // exactly like tapping the inbox row.
-    LaunchedEffect(auth.currentUser?.uid) {
-        val act = context as? MainActivity ?: return@LaunchedEffect
-        val launch = act.pendingChatIntent ?: return@LaunchedEffect
-        val peerId = launch.getStringExtra("openChatPeerId") ?: return@LaunchedEffect
-        val uid = auth.currentUser?.uid ?: return@LaunchedEffect
-        act.pendingChatIntent = null
+    // Notification tap (OneSignal click listener → static hand-off). Consume
+    // once; a second tap with the same peer still routes here because the
+    // listener re-sets the value each time.
+    LaunchedEffect(Unit) {
+        val peerId = OneSignalDeepLink.pendingPeerId ?: return@LaunchedEffect
+        OneSignalDeepLink.pendingPeerId = null
+        val uid = auth.currentUser?.uid
         if (peerId == uid) return@LaunchedEffect
         ChatRepository.fetchPeerName(peerId) { name ->
             activeChatId = peerId to name

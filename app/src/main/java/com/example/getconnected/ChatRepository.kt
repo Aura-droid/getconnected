@@ -171,10 +171,51 @@ object ChatRepository {
                     SetOptions.merge()
                 )
                 batch.commit()
-                    .addOnSuccessListener { onComplete(null) }
+                    .addOnSuccessListener {
+                        onComplete(null)
+                        // Push the receiver via OneSignal (free, no card). The
+                        // block check runs first: messages that slipped past the
+                        // app's own block (or were sent by old clients) must not
+                        // wake the blocked person up.
+                        notifyReceiver(receiverId, senderId, chatId, preview, type)
+                    }
                     .addOnFailureListener { onComplete(it) }
             }
             .addOnFailureListener { onComplete(it) }
+    }
+
+    /**
+     * Sends the receiver a push via OneSignal after a message commits.
+     * Skips when the sender has blocked the receiver (the app blocks sending
+     * itself, but queued messages / older clients must not bypass it) or when
+     * the receiver has no OneSignal subscription id yet.
+     */
+    private fun notifyReceiver(
+        receiverId: String,
+        senderId: String,
+        chatId: String,
+        preview: String,
+        type: String
+    ) {
+        if (receiverId.isBlank()) return
+        Thread {
+            try {
+                val senderSnap = com.google.android.gms.tasks.Tasks.await(
+                    db.collection("users").document(senderId).get(), 4000,
+                    java.util.concurrent.TimeUnit.MILLISECONDS
+                )
+                val blocked = senderSnap.get("blockedUsers") as? List<*>
+                if (blocked != null && blocked.contains(receiverId)) return@Thread
+
+                val name = senderSnap.getString("fullName") ?: senderSnap.getString("name")
+                val title = if (name.isNullOrBlank()) "Ujumbe mpya" else name
+                val body = if (type == "image") "📷 Picha" else preview
+
+                OneSignalPush.notifyNewMessage(receiverId, title, senderId, chatId, body)
+            } catch (e: Exception) {
+                // Push is best-effort — never surface errors to the sender.
+            }
+        }.start()
     }
 
     /** Sets or clears the caller's reaction emoji on a message (single per user). */
@@ -267,6 +308,14 @@ object ChatRepository {
         if (userId.isBlank() || token.isBlank()) return
         db.collection("users").document(userId)
             .set(mapOf("fcmTokens" to FieldValue.arrayUnion(token)), SetOptions.merge())
+            .addOnFailureListener { }
+    }
+
+    /** Stores the receiver's OneSignal subscription id (deduped, owner-writable). */
+    fun saveOneSignalId(userId: String, oneSignalId: String) {
+        if (userId.isBlank() || oneSignalId.isBlank()) return
+        db.collection("users").document(userId)
+            .set(mapOf("oneSignalId" to oneSignalId), SetOptions.merge())
             .addOnFailureListener { }
     }
 

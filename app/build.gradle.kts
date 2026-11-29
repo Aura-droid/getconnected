@@ -99,6 +99,10 @@ dependencies {
     implementation("com.google.android.libraries.identity.googleid:googleid:1.2.1")
     implementation("me.leolin:ShortcutBadger:1.1.22")
     implementation("com.cloudinary:cloudinary-android:3.1.3")
+    // Push notifications: OneSignal (free tier covers 1,000 MAU with unlimited
+    // sends — no Cloud Functions / Blaze plan needed; the SDK delivers to
+    // OneSignal directly, no server of ours involved).
+    implementation("com.onesignal:OneSignal:5.+")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
